@@ -78,13 +78,17 @@ def parse(uri):
     return ParsedDataURI(media_type, data, uri)
 
 
-def discover(s):
+def discover(s, max_length=None):
     """
     Discover 'data:' URIs in a string.
 
     This returns a generator that yields data URIs found in the string.
+    If max_length is given, skip URIs longer than this many characters
+    (including the data: prefix) before decoding them.
     """
     for match in RE_DATA_URI.finditer(s):
+        if max_length is not None and match.end() - match.start() > max_length:
+            continue
         try:
             yield parse(match.group())
         except DataURIError:
