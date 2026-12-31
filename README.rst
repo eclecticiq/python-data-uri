@@ -85,7 +85,17 @@ directly parse) any ``data:`` URIs found in a larger string:
 
   s = 'long string with data:text/plain,A%20brief%20note and more'
   for parsed in datauri.discover(s):
-      print(s)
+      print(parsed)
+
+Pass an optional ``max_length`` to skip long URIs before decoding them.
+The limit counts characters in the entire URI, including the ``data:``
+prefix. A URI exactly at the limit is included. By default there is no
+limit. For example:
+
+.. code-block:: python
+
+  >>> [item.data for item in datauri.discover('data:,long data:,ok', max_length=8)]
+  [b'ok']
 
 
 More information

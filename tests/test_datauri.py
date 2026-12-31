@@ -68,6 +68,25 @@ def test_discover():
     assert actual == expected
 
 
+def test_discover_max_length():
+    short = 'data:,ok'
+    long = 'data:,too-long'
+    text = '{} {} {}'.format(long, short, long)
+    assert list(datauri.discover(text, max_length=len(short))) == [
+        datauri.parse(short)]
+    assert list(datauri.discover(text, max_length=len(short) - 1)) == []
+    assert list(datauri.discover(text, max_length=0)) == []
+    assert len(list(datauri.discover(text, max_length=None))) == 3
+
+
+def test_discover_skips_oversized_uri_before_decoding(monkeypatch):
+    def unexpected_parse(uri):
+        pytest.fail('oversized URI passed to parse')
+
+    monkeypatch.setattr('datauri.datauri.parse', unexpected_parse)
+    assert list(datauri.discover('data:;base64,YWJj', max_length=16)) == []
+
+
 def test_container_equality():
     a = datauri.parse(SAMPLE_URL_ENCODED)
     b = datauri.parse(SAMPLE_URL_ENCODED)
